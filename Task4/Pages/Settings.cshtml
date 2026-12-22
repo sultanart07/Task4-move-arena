@@ -1,0 +1,75 @@
+@page
+@model Task4.Pages.SettingsModel
+
+@{
+    ViewData["Title"] = "Настройки игры";
+}
+
+<div class="game-card">
+    <h1 class="h2 mb-2">Настройки игры</h1>
+
+    <p class="text-secondary">
+        Измени названия ходов. Перетаскивай строки за ↕:
+        их порядок определяет правила победы.
+    </p>
+
+    <p class="text-secondary">
+        Ходов: <strong>@Model.Moves.Count</strong>.
+        Для сохранения нужно нечётное количество, не меньше трёх.
+    </p>
+
+    <form method="post">
+        <div id="moves-list">
+            @for (int i = 0; i < Model.Moves.Count; i++)
+            {
+                <div class="move-row settings-row d-flex align-items-center gap-2 mb-2">
+                    <button type="button"
+                            class="drag-handle btn btn-outline-secondary"
+                            title="Перетащить"
+                            aria-label="Перетащить ход">
+                        ↕
+                    </button>
+
+                    <input asp-for="Moves[i]"
+                           class="form-control"
+                           aria-label="Название хода" />
+
+                    <button type="submit"
+                            asp-page-handler="Remove"
+                            name="index"
+                            value="@i"
+                            class="btn btn-outline-danger">
+                        Удалить
+                    </button>
+                </div>
+            }
+        </div>
+
+        <div asp-validation-summary="All"
+             class="text-danger mt-3"></div>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="submit"
+                    asp-page-handler="Save"
+                    class="btn btn-success px-4">
+                Сохранить
+            </button>
+
+            <button type="submit"
+                    asp-page-handler="Add"
+                    class="btn btn-outline-primary px-4">
+                Добавить ход
+            </button>
+
+            <a asp-page="/Index"
+               class="btn btn-outline-secondary">
+                К игре
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@@1.15.7/Sortable.min.js"></script>
+    <script src="~/js/settings.js" asp-append-version="true"></script>
+}

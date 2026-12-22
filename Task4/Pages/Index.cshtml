@@ -1,0 +1,120 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Игра";
+}
+<p class="text-break">HMAC раунда: <code>@Model.Hmac</code></p>
+<div class="game-card text-center">
+    <h1>Камень, ножницы, бумага</h1>
+    <p>Выбери свой ход:</p>
+    <details class="border rounded-4 p-3 mb-4 text-start">
+        <summary class="fw-bold">Правила текущего набора</summary>
+
+        <p class="text-secondary mt-3">
+            Правила зависят от порядка ходов в настройках.
+        </p>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Ход</th>
+                        <th scope="col">Побеждает</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Moves.Length; i++)
+                    {
+                        <tr>
+                            <td class="fw-bold text-break">@Model.Moves[i]</td>
+                            <td class="text-break">
+                                @string.Join(", ", Model.GetBeatenMoves(i))
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </details>
+    <form method="post" class="move-grid">
+
+
+        <input type="hidden" name="commitment" value="@Model.Hmac" />
+        @foreach (string move in Model.Moves)
+        {
+
+            <button type="submit"
+                    name="move"
+                    value="@move"
+                    class="btn move-button"
+                    aria-label="Выбрать @move"
+                    disabled="@(Model.Result != null)">
+                @move
+            </button>
+        }
+    </form>
+    @if (Model.Result != null)
+    {
+        string resultStyle = Model.Result switch
+        {
+            "Ты победил!" => "alert-success",
+            "Компьютер победил!" => "alert-danger",
+            _ => "alert-secondary"
+        };
+
+        <section class="alert @resultStyle rounded-4 p-4 my-4">
+            <h2 class="fw-bold">@Model.Result</h2>
+
+            <div class="row g-3 mt-2">
+                <div class="col-sm-6">
+                    <div class="bg-white text-dark rounded-3 p-3">
+                        <small class="text-secondary d-block">Твой ход</small>
+                        <strong class="fs-4 text-break">@(Model.PlayMove ?? "—")</strong>
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="bg-white text-dark rounded-3 p-3">
+                        <small class="text-secondary d-block">Ход компьютера</small>
+                        <strong class="fs-4 text-break">@(Model.ComputerMove ?? "—")</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+    @if (Model.RevealedKey != null)
+    {
+        <details class="border rounded-4 p-4 my-4 text-start bg-light">
+    <summary class="fw-bold">Проверка честности раунда</summary>
+        <div id="hmac-check"
+             data-move="@Model.ComputerMove"
+             data-key="@Model.RevealedKey"
+             data-hmac="@Model.Hmac"
+             class="mt-3">
+            <p class="text-break">
+                Ключ раунда: <code>@Model.RevealedKey</code>
+            </p>
+
+            <button type="button" id="verify-hmac"
+                    class="btn btn-outline-primary">
+                Проверить HMAC
+            </button>
+
+            <p id="hmac-verdict" role="status"></p>
+
+            <p class="text-break">
+                Рассчитанный HMAC: <code id="calculated-hmac"></code>
+            </p>
+        </div>
+        </details>
+    }
+
+    <a asp-page="/Index" class="btn btn-success">Новый раунд</a>
+</div>
+<a asp-page="/Settings" class="btn btn-outline-secondary">
+    Настройки
+</a>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/jssha@@3.3.2/dist/sha256.js"></script>
+    <script src="~/js/hmac-check.js" asp-append-version="true"></script>
+}

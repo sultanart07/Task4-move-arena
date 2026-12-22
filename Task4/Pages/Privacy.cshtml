@@ -1,0 +1,13 @@
+@page
+@model PrivacyModel
+@{
+    ViewData["Title"] = "Об игре";
+}
+
+<div class="game-card">
+    <h1 class="h2">Об игре</h1>
+    <p>Выбери ход и сыграй против компьютера. Названия и порядок ходов меняются в настройках.</p>
+    <p>Правила текущего набора доступны на игровой странице. После раунда можно проверить HMAC по раскрытому ходу и ключу.</p>
+    <a asp-page="/Index" class="btn btn-primary">К игре</a>
+    <a asp-page="/Settings" class="btn btn-outline-secondary">Настройки</a>
+</div>

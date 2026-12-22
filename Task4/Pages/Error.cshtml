@@ -1,0 +1,17 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Ошибка";
+}
+
+<div class="game-card">
+    <h1 class="h2 text-danger">Не удалось выполнить запрос</h1>
+    <p>Попробуй открыть игру заново. Если ошибка повторится, сохрани код запроса.</p>
+
+    @if (Model.ShowRequestId)
+    {
+        <p><strong>Код запроса:</strong> <code>@Model.RequestId</code></p>
+    }
+
+    <a asp-page="/Index" class="btn btn-primary">Вернуться к игре</a>
+</div>
